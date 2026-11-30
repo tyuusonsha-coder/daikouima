@@ -4,12 +4,52 @@
   <url><loc>https://dnud.jp/annai.html</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://dnud.jp/yobu.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dnud.jp/rireki.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://dnud.jp/link.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dnud.jp/area.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://dnud.jp/area-nakasu.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-fukuoka.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-chuo.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://dnud.jp/area-tenjin.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-daimyo.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-imaizumi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-yakuin.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-keigo.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-akasaka.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-ropponmatsu.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-hirao.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-watanabedori.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-haruyoshi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-hakataku.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-nakasu.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://dnud.jp/area-hakata.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-gion.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-sumiyoshi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-gofukumachi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-takeshita.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-minami.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-ohashi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-takamiya.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-nagazumi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-noma.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-ijiri.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-sawara.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-nishijin.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-momochi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-fujisaki.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-jonan.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-beppu.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-nanakuma.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-higashi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-kashii.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-chihaya.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-hakozaki.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-nishi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-meinohama.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-imajuku.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://dnud.jp/area-nakagawa.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-hakataminami.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://dnud.jp/area-kasuga.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-kasugabaru.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://dnud.jp/area-onojo.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-shirakibaru.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://dnud.jp/area-dazaifu.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
