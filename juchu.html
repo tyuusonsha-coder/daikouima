@@ -76,7 +76,7 @@ var H={"apikey":SK,"Authorization":"Bearer "+SK};
 var CO="daikounaw", PIN="3179";
 var $=function(id){return document.getElementById(id);};
 var all=[], R="today", S="all";
-var LABEL={open:"受け手待ち",pending:"受け手待ち",accepted:"受注済み",arriving:"向かっています",departed:"運行中",done:"完了",cancel:"キャンセル",canceled:"キャンセル",cancelled:"キャンセル"};
+var LABEL={open:"受け手待ち",pending:"受け手待ち",accepted:"受注済み",arriving:"向かっています",departed:"運行中",done:"完了",cancel:"キャンセル",canceled:"キャンセル",cancelled:"キャンセル",expired:"期限切れ（受け手なし）"};
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function yen(n){n=Number(n);return isFinite(n)&&n>0?n.toLocaleString("ja-JP")+"円":"—";}
@@ -98,7 +98,7 @@ function since(){
 }
 
 async function load(){
-  var q=SB+"orders?select=*&or=(company_id.eq."+CO+",company_id.is.null,company_id.eq.)&order=created_at.desc&limit=500";
+  var q=SB+"orders?select=*&or=(company_id.eq."+CO+",and(company_id.is.null,or(preferred_company_id.is.null,preferred_company_id.eq."+CO+")))&order=created_at.desc&limit=500";
   var s=since(); if(s) q+="&created_at=gte."+encodeURIComponent(s);
   try{ var r=await fetch(q,{headers:H}); var d=await r.json(); all=Array.isArray(d)?d:[]; }
   catch(e){ all=[]; $("list").innerHTML='<div class="empty">読み込めませんでした</div>'; return; }
@@ -109,7 +109,7 @@ function match(o){
   var st=o.status||"";
   if(S==="all") return true;
   if(S==="done") return st==="done";
-  if(S==="open") return st==="open"||st==="pending";
+  if(S==="open") return (st==="open"||st==="pending")&&!(o.expires_at&&new Date(o.expires_at).getTime()<Date.now());
   if(S==="active") return st==="accepted"||st==="arriving"||st==="departed";
   return true;
 }
@@ -126,7 +126,8 @@ function paint(){
     var k=dayKey(x.created_at);
     if(k!==last){ o+='<div class="day">'+dayLabel(x.created_at)+'</div>'; last=k; }
     var st=x.status||"";
-    var cls=/^cancel/.test(st)?"cancel":st;
+    if((st==="open"||st==="pending")&&x.expires_at&&new Date(x.expires_at).getTime()<Date.now()) st="expired";
+    var cls=/^cancel/.test(st)||st==="expired"?"cancel":st;
     o+='<div class="o"><div class="t"><span>'+hm(x.created_at)+' 受付'+(x.accepted_at?'　'+hm(x.accepted_at)+' 受注':'')+'</span>'+
        '<span class="st '+esc(cls)+'">'+esc(LABEL[st]||st||"—")+'</span></div>'+
        '<div class="route">'+esc(x.pickup||"?")+'<br>→ '+esc(x.dropoff||"?")+'</div>'+
