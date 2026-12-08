@@ -52,4 +52,8 @@
   <url><loc>https://dnud.jp/area-onojo.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://dnud.jp/area-shirakibaru.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://dnud.jp/area-dazaifu.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-chikushino.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-itoshima.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-kasuya.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://dnud.jp/area-shime.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
