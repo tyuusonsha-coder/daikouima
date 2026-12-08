@@ -87,6 +87,11 @@ def main():
     s = read("llms.txt")
     s = re.sub(r"(- 営業エリア: 福岡市（中洲・天神・博多）、那珂川市、春日市、大野城市、太宰府市)(?:、近隣の[^\n]*)?",
                lambda m: m.group(1) + "、近隣の" + "、".join(a["name"] for a in kinrin) + "（お迎え対応）", s)
+    s = re.sub(r"(および那珂川市・春日市・大野城市・太宰府市)(?:、近隣の[^を]*)?(を営業エリアとしています。)",
+               lambda m: m.group(1) + "、近隣の" + names + m.group(2), s)
+    total = len([f for f in os.listdir(ROOT) if re.fullmatch(r"area-[a-z]+\.html", f)])
+    s = re.sub(r"（福岡市7区・那珂川市・春日市・大野城市・太宰府市(?:、近隣の[^、]*)?、計\d+エリア）",
+               "（福岡市7区・那珂川市・春日市・大野城市・太宰府市、近隣の" + names + "、計%dエリア）" % total, s)
     write("llms.txt", s)
     print("作成・更新:", ", ".join(made))
 
