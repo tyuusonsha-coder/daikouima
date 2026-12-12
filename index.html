@@ -628,11 +628,9 @@ function jbPaint(o, ok){
 
 async function jbLoad(){
   try{
-    var a=await fetch(SB+'orders?select=id,status&status=in.(pending,accepted,arriving)',{headers:H});
-    var d=await a.json();
-    d=Array.isArray(d)?d:[];
-    jbPaint({pending:d.filter(function(x){return x.status==='pending'}).length,
-             active: d.filter(function(x){return x.status!=='pending'}).length}, true);
+    var a=await fetch(SB+'rpc/order_counts',{method:'POST',headers:H,body:'{}'});
+    var d=await a.json()||{};
+    jbPaint({pending:d.pending||0, active:d.active||0}, true);
   }catch(e){ jbPaint({pending:0,active:0}, true); }
 }
 jbPaint({pending:0,active:0}, false);

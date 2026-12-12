@@ -89,6 +89,7 @@ input::placeholder{color:#59708F}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="/ordkey.js"></script>
 <script>
 var SB="https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/";
 var RPC=SB+"rpc/";
@@ -182,8 +183,8 @@ $('go').onclick=async function(){
   try{
     var rc=await fetch(SB+'companies?select=id,name',{headers:H});
     (await rc.json()).forEach(function(c){ conames[c.id]=c.name; });
-    var r=await fetch(SB+'orders?cphone=eq.'+encodeURIComponent(ph)+'&order=created_at.desc&limit=30',{headers:H});
-    draw(await r.json());
+    var d=await OrdKey.rpc('orders_by_phone',{p_phone:ph});
+    draw(Array.isArray(d)?d:[]);
   }catch(e){ toast('読み込めませんでした'); }
   this.disabled=false; this.textContent='履歴を表示する';
 };

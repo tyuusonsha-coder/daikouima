@@ -175,6 +175,7 @@ button.b:disabled{background:var(--surface-2);color:var(--muted);transform:none}
 <div id="app"></div>
 <div class="toast" id="toast"></div>
 
+<script src="/ordkey.js"></script>
 <script>
 var PIN = "3179";  /* ← 暗証番号。変えたいときはこの数字を書き換えてください */
 
@@ -389,18 +390,22 @@ async function action(act, id){
     if (!confirm('この案件を受注します。よろしいですか？')) return;
     busy=id; render();
     try{
-      var r=await fetch(RPC+'accept_order',{method:'POST',headers:H,
-        body:JSON.stringify({p_order_id:id,p_company_id:COMPANY_ID})});
+      var key=await OrdKey.company(COMPANY_ID);
+      await OrdKey.rpc('accept_order_k',{p_order_id:id,p_company_id:COMPANY_ID,p_key:key});
       busy=null;
-      if (r.ok) toast('受注しました。お迎えに向かってください','ok');
-      else { var t=await r.text(); toast(t.indexOf('他社')>=0?'他社が先に受注しました':'受注できませんでした','err'); }
-    }catch(e){ busy=null; toast('通信に失敗しました','err'); }
+      toast('受注しました。お迎えに向かってください','ok');
+    }catch(e){
+      busy=null;
+      var m=String(e && e.message || '');
+      toast(m.indexOf('他社')>=0?'他社が先に受注しました':(m?'受注できませんでした（'+m+'）':'通信に失敗しました'),'err');
+    }
   } else {
     var next = (act==='arriving') ? 'arriving' : 'done';
     if (next==='done' && !confirm('運行を完了します。よろしいですか？')) return;
     try{
-      await fetch(SB+'orders?id=eq.'+id,{method:'PATCH',headers:H,
-        body:JSON.stringify({status:next, updated_at:new Date().toISOString()})});
+      var key=await OrdKey.company(COMPANY_ID);
+      var ok=await OrdKey.rpc('set_order_status',{p_order_id:id,p_company_id:COMPANY_ID,p_key:key,p_status:next});
+      if (!ok) throw new Error('not updated');
       toast(next==='done'?'完了しました。お疲れさまです':'運行を開始しました','ok');
     }catch(e){ toast('更新できませんでした','err'); }
   }
@@ -409,9 +414,11 @@ async function action(act, id){
 
 async function load(){
   try{
-    var r=await fetch(SB+'orders?status=eq.open&order=created_at.desc',{headers:H});
-    var d=await r.json();
-    openOrders=Array.isArray(d)?d:[];
+    var key=await OrdKey.company(COMPANY_ID);
+    if (!key){ $('metaText').textContent='暗証番号を入れると依頼が表示されます'; return; }
+    var all=await OrdKey.rpc('company_orders',{p_company:COMPANY_ID,p_key:key,p_scope:'board'});
+    all=Array.isArray(all)?all:[];
+    openOrders=all.filter(function(o){ return o.status==='open'; });
 
     var ids=openOrders.map(function(o){return o.id;});
     if (knownIds!==null){
@@ -421,13 +428,15 @@ async function load(){
     knownIds=ids;
     if (!openOrders.length) document.title='案件掲示板｜代行なう';
 
-    var r2=await fetch(SB+'orders?company_id=eq.'+COMPANY_ID+'&status=in.(accepted,arriving)&order=accepted_at.desc',{headers:H});
-    var d2=await r2.json();
-    myOrders=Array.isArray(d2)?d2:[];
+    myOrders=all.filter(function(o){ return o.company_id===COMPANY_ID && (o.status==='accepted'||o.status==='arriving'); })
+      .sort(function(a,b){ return String(b.accepted_at||'').localeCompare(String(a.accepted_at||'')); });
 
     $('metaText').textContent='募集中 '+openOrders.length+'件／対応中 '+myOrders.length+'件';
     render();
-  }catch(e){ $('metaText').textContent='読み込みに失敗しました'; }
+  }catch(e){
+    if (e && e.badKey){ OrdKey.forget(COMPANY_ID); $('metaText').textContent='確認できませんでした。開き直してください'; return; }
+    $('metaText').textContent='読み込みに失敗しました';
+  }
 }
 
 async function loadCompany(){
@@ -540,6 +549,7 @@ setInterval(paintAppeal, 20000);
 function tryPin(){
   if (document.getElementById("pin").value.trim() === PIN){
     sessionStorage.setItem("bd_ok","1");
+    try{ localStorage.setItem("ordkey_c_"+COMPANY_ID, document.getElementById("pin").value.trim()); }catch(e){}
     document.getElementById("gate").style.display="none";
   } else {
     document.getElementById("gerr").textContent="番号が違います";

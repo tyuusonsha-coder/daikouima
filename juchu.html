@@ -69,6 +69,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
   <div id="list"><div class="empty">読み込み中…</div></div>
 </div>
 
+<script src="/ordkey.js"></script>
 <script>
 var SB="https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/";
 var SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZm1jcHdzdHViZ2V6ZWJtc3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1ODU3MTksImV4cCI6MjA5NDE2MTcxOX0.GF5QPVI4AUCfIqdmApplwOAEDBoESZTfadi-hbOb7Gs";
@@ -98,10 +99,15 @@ function since(){
 }
 
 async function load(){
-  var q=SB+"orders?select=*&or=(company_id.eq."+CO+",and(company_id.is.null,or(preferred_company_id.is.null,preferred_company_id.eq."+CO+")))&order=created_at.desc&limit=500";
-  var s=since(); if(s) q+="&created_at=gte."+encodeURIComponent(s);
-  try{ var r=await fetch(q,{headers:H}); var d=await r.json(); all=Array.isArray(d)?d:[]; }
-  catch(e){ all=[]; $("list").innerHTML='<div class="empty">読み込めませんでした</div>'; return; }
+  try{
+    var key=await OrdKey.company(CO);
+    if(!key){ all=[]; $("list").innerHTML='<div class="empty">暗証番号を入れると受注が表示されます</div>'; return; }
+    var d=await OrdKey.rpc("company_orders",{p_company:CO,p_key:key,p_scope:"history",p_since:since()});
+    all=Array.isArray(d)?d:[];
+  }catch(e){
+    if(e&&e.badKey) OrdKey.forget(CO);
+    all=[]; $("list").innerHTML='<div class="empty">読み込めませんでした</div>'; return;
+  }
   paint();
 }
 
@@ -154,7 +160,7 @@ function open(){
   tabs("range","r"); tabs("stat","s"); load();
   setInterval(load,60000);
 }
-$("go").onclick=function(){ if($("pin").value===PIN) open(); else $("err").textContent="暗証番号がちがいます"; };
+$("go").onclick=function(){ if($("pin").value===PIN){ try{ localStorage.setItem("ordkey_c_"+CO,$("pin").value); }catch(e){} open(); } else $("err").textContent="暗証番号がちがいます"; };
 $("pin").addEventListener("keydown",function(e){ if(e.key==="Enter") $("go").click(); });
 try{ if(sessionStorage.getItem("jc_ok")==="1") open(); }catch(e){}
 </script>

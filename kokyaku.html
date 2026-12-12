@@ -126,6 +126,7 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 </div>
 <div class="wrap" id="list"></div>
 
+<script src="/ordkey.js"></script>
 <script>
 var PIN = "3179";  /* ← 暗証番号。変えたいときはこの数字を書き換えてください */
 
@@ -161,6 +162,7 @@ function openGate(){
 function tryPin(){
   if ($('pin').value.trim() === PIN){
     sessionStorage.setItem('kk_ok','1');
+    try{ localStorage.setItem('ordkey_admin', $('pin').value.trim()); }catch(e){}
     $('gate').style.display='none';
     load();
   } else {
@@ -177,14 +179,15 @@ var sortKey = 'last';
 
 async function load(){
   try{
-    var r = await fetch(SB+'orders?select=cname,cphone,pickup,dropoff,price,km,status,created_at&order=created_at.desc&limit=2000',{headers:H});
-    var d = await r.json();
-    if (!r.ok) throw new Error((d && (d.message||d.hint)) || ('HTTP '+r.status));
+    var key = await OrdKey.admin();
+    if (!key) throw new Error('no key');
+    var d = await OrdKey.rpc('admin_orders',{p_key:key});
     rawRows = d || [];
     people = group(d||[]);
     $('sub').textContent = people.length + '人 / 依頼' + (d||[]).length + '件';
     render();
   }catch(e){
+    if (e && e.badKey) OrdKey.forget('admin');
     $('sub').textContent = '読み込み失敗';
     $('list').innerHTML = '<div class="empty">読み込めませんでした<br>'+esc(e.message||'')+'</div>';
   }

@@ -218,6 +218,7 @@ input::placeholder{color:#59708F}
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
 
+<script src="/ordkey.js"></script>
 <script>
 var SB = "https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/";
 var RPC = SB + "rpc/";
@@ -480,10 +481,9 @@ async function submit(){
     expires_at:new Date(Date.now()+30*60000).toISOString()
   };
   try {
-    var r=await fetch(SB+'orders',{method:'POST',headers:H,body:JSON.stringify(body)});
-    var d=await r.json();
-    if (!r.ok || !d || !d[0]) throw new Error((d && (d.message || d.hint)) || ('HTTP ' + r.status));
-    orderId=d[0].id; step='track'; poll();
+    var newId=await OrdKey.rpc('create_order',{p:body});
+    if (!newId) throw new Error('受付番号を受け取れませんでした');
+    orderId=newId; step='track'; poll();
   } catch(e){
     $('go').disabled=false; $('go').textContent='この内容で代行を呼ぶ';
     $('err').innerHTML='送信できませんでした（'+esc(e && e.message ? e.message : '通信エラー')+'）<br>お電話でも受け付けています <a href="tel:050-1724-3179" style="color:var(--amber)">050-1724-3179</a>';
@@ -566,10 +566,9 @@ function viewRate(o, co){
 async function poll(){
   if (!orderId) return;
   try {
-    var r=await fetch(SB+'orders?id=eq.'+orderId+'&select=*',{headers:H});
-    var d=await r.json();
-    if (d && d[0]){
-      var o=d[0], co=null;
+    var o=await OrdKey.rpc('get_order',{p_id:orderId});
+    if (o){
+      var co=null;
       if (o.company_id){
         var r2=await fetch(SB+'companies?id=eq.'+o.company_id+'&select=name,phone,lat,lng',{headers:H});
         var d2=await r2.json(); if (d2&&d2[0]) co=d2[0];
