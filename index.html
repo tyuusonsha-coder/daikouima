@@ -628,7 +628,7 @@ function jbPaint(o, ok){
 
 async function jbLoad(){
   try{
-    var a=await fetch(SB+'rpc/order_counts',{method:'POST',headers:H,body:'{}'});
+    var a=await fetch(SB+'rpc/order_counts',{method:'POST',headers:Object.assign({"Content-Type":"application/json"},H),body:'{}'});
     var d=await a.json()||{};
     jbPaint({pending:d.pending||0, active:d.active||0}, true);
   }catch(e){ jbPaint({pending:0,active:0}, true); }
