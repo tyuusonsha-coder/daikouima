@@ -177,7 +177,7 @@ button.b:disabled{background:var(--surface-2);color:var(--muted);transform:none}
 
 <script src="/ordkey.js"></script>
 <script>
-var PIN = "3179";  /* ← 暗証番号。変えたいときはこの数字を書き換えてください */
+/* 暗証番号はページには書かず、サーバー（データベース）で確かめる。変えるときはデータベース側だけ */
 
 var SB = "https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/";
 var RPC = SB + "rpc/";
@@ -546,10 +546,12 @@ $('newsBtn').onclick=function(){
 setInterval(paintNews, 60000);
 setInterval(paintAppeal, 20000);
 
-function tryPin(){
-  if (document.getElementById("pin").value.trim() === PIN){
+async function tryPin(){
+  var v=document.getElementById("pin").value.trim(), ok=false;
+  try{ ok = v!=="" && (await OrdKey.rpc("check_company_key",{p_company:COMPANY_ID,p_key:v}))===true; }catch(e){}
+  if (ok){
     sessionStorage.setItem("bd_ok","1");
-    try{ localStorage.setItem("ordkey_c_"+COMPANY_ID, document.getElementById("pin").value.trim()); }catch(e){}
+    try{ localStorage.setItem("ordkey_c_"+COMPANY_ID, v); }catch(e){}
     document.getElementById("gate").style.display="none";
   } else {
     document.getElementById("gerr").textContent="番号が違います";

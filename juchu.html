@@ -74,7 +74,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 var SB="https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/";
 var SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZm1jcHdzdHViZ2V6ZWJtc3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1ODU3MTksImV4cCI6MjA5NDE2MTcxOX0.GF5QPVI4AUCfIqdmApplwOAEDBoESZTfadi-hbOb7Gs";
 var H={"apikey":SK,"Authorization":"Bearer "+SK};
-var CO="daikounaw", PIN="3179";
+var CO="daikounaw";  /* 暗証番号はサーバーで確かめる */
 var $=function(id){return document.getElementById(id);};
 var all=[], R="today", S="all";
 var LABEL={open:"受け手待ち",pending:"受け手待ち",accepted:"受注済み",arriving:"向かっています",departed:"運行中",done:"完了",cancel:"キャンセル",canceled:"キャンセル",cancelled:"キャンセル",expired:"期限切れ（受け手なし）"};
@@ -160,7 +160,7 @@ function open(){
   tabs("range","r"); tabs("stat","s"); load();
   setInterval(load,60000);
 }
-$("go").onclick=function(){ if($("pin").value===PIN){ try{ localStorage.setItem("ordkey_c_"+CO,$("pin").value); }catch(e){} open(); } else $("err").textContent="暗証番号がちがいます"; };
+$("go").onclick=async function(){ var v=$("pin").value.trim(), ok=false; try{ ok = v!=="" && (await OrdKey.rpc("check_company_key",{p_company:CO,p_key:v}))===true; }catch(e){} if(ok){ try{ localStorage.setItem("ordkey_c_"+CO,v); }catch(e){} open(); } else $("err").textContent="暗証番号がちがいます"; };
 $("pin").addEventListener("keydown",function(e){ if(e.key==="Enter") $("go").click(); });
 try{ if(sessionStorage.getItem("jc_ok")==="1") open(); }catch(e){}
 </script>

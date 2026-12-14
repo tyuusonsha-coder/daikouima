@@ -128,7 +128,7 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 
 <script src="/ordkey.js"></script>
 <script>
-var PIN = "3179";  /* ← 暗証番号。変えたいときはこの数字を書き換えてください */
+/* 暗証番号はページには書かず、サーバー（データベース）で確かめる。変えるときはデータベース側だけ */
 
 var SB = "https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/";
 var SK = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZm1jcHdzdHViZ2V6ZWJtc3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1ODU3MTksImV4cCI6MjA5NDE2MTcxOX0.GF5QPVI4AUCfIqdmApplwOAEDBoESZTfadi-hbOb7Gs";
@@ -159,10 +159,12 @@ function openGate(){
   $('gate').style.display='flex';
   $('pin').focus();
 }
-function tryPin(){
-  if ($('pin').value.trim() === PIN){
+async function tryPin(){
+  var v=$('pin').value.trim(), ok=false;
+  try{ ok = v!=='' && (await OrdKey.rpc('check_admin_key',{p_key:v}))===true; }catch(e){}
+  if (ok){
     sessionStorage.setItem('kk_ok','1');
-    try{ localStorage.setItem('ordkey_admin', $('pin').value.trim()); }catch(e){}
+    try{ localStorage.setItem('ordkey_admin', v); }catch(e){}
     $('gate').style.display='none';
     load();
   } else {
