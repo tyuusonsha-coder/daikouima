@@ -323,15 +323,39 @@ if (!isNaN(qLat) && !isNaN(qLng)){
   }, function(){}, {enableHighAccuracy:true, timeout:8000});
 }
 
-/* 逆ジオコーディング（失敗時は座標表示） */
+/* 時間切れ付きの通信（止まったままにならないように） */
+async function getJSON(u, ms){
+  var ctl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+  var t = ctl ? setTimeout(function(){ ctl.abort(); }, ms||7000) : null;
+  try {
+    var r = await fetch(u, ctl ? {signal:ctl.signal} : {});
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
+  } finally { if (t) clearTimeout(t); }
+}
+
+/* 国土地理院の市区町村コード（福岡周辺） */
+var MUNI = {'40131':'福岡市東区','40132':'福岡市博多区','40133':'福岡市中央区','40134':'福岡市南区',
+  '40135':'福岡市西区','40136':'福岡市城南区','40137':'福岡市早良区','40216':'小郡市','40217':'筑紫野市',
+  '40218':'春日市','40219':'大野城市','40220':'宗像市','40221':'太宰府市','40223':'古賀市','40224':'福津市',
+  '40230':'糸島市','40231':'那珂川市','40341':'宇美町','40342':'篠栗町','40343':'志免町','40344':'須恵町',
+  '40345':'新宮町','40348':'久山町','40349':'粕屋町','40447':'筑前町'};
+
+/* 逆ジオコーディング（OSM → 国土地理院 → 座標表示） */
 async function place(lat, lng){
   try {
-    var r = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&accept-language=ja&lat='+lat+'&lon='+lng);
-    var d = await r.json();
+    var d = await getJSON('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&accept-language=ja&lat='+lat+'&lon='+lng, 5000);
     if (d && d.address){
       var a=d.address;
       var s=[a.city||a.town||a.village||'', a.suburb||a.neighbourhood||'', a.road||'', a.amenity||a.building||''].filter(Boolean).join(' ');
       if (s.trim()) return s.trim();
+    }
+  } catch(e){}
+  try {
+    var g = await getJSON('https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat='+lat+'&lon='+lng, 5000);
+    if (g && g.results){
+      var t2 = ((MUNI[g.results.muniCd]||'') + ' ' + (g.results.lv01Nm||'')).trim();
+      if (t2) return t2;
     }
   } catch(e){}
   return lat.toFixed(5)+', '+lng.toFixed(5);
@@ -340,7 +364,7 @@ async function place(lat, lng){
 async function route(){
   try {
     var u='https://router.project-osrm.org/route/v1/driving/'+A[1]+','+A[0]+';'+B[1]+','+B[0]+'?overview=full&geometries=geojson';
-    var r=await fetch(u); var d=await r.json();
+    var d=await getJSON(u, 8000);
     if (d.routes && d.routes[0]){
       var rt=d.routes[0];
       if (line) map.removeLayer(line);
@@ -364,8 +388,18 @@ async function doSearch(){
   var q=$('q')?$('q').value.trim():''; if(!q) return;
   var s=$('sug'); s.innerHTML='<div class="si muted">検索しています…</div>';
   try{
-    var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&accept-language=ja&countrycodes=jp&limit=6&q='+encodeURIComponent(q));
-    var d=await r.json();
+    var d=[];
+    /* まず OSM（お店の名前に強い）、だめなら国土地理院（住所・施設名） */
+    try{
+      var o=await getJSON('https://nominatim.openstreetmap.org/search?format=json&accept-language=ja&countrycodes=jp&limit=6&q='+encodeURIComponent(q), 5000);
+      if(Array.isArray(o)) d=o;
+    }catch(e1){}
+    if(!d.length){
+      var g=await getJSON('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(q), 7000);
+      if(Array.isArray(g)) d=g.slice(0,6).map(function(f){
+        return {display_name:f.properties&&f.properties.title||q, lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0]};
+      });
+    }
     if(!d||!d.length){ s.innerHTML='<div class="si muted">見つかりませんでした。地図を動かして指定してください。</div>'; return; }
     s.innerHTML=d.map(function(x,i){ return '<div class="si" data-i="'+i+'">'+esc(x.display_name)+'</div>'; }).join('');
     Array.prototype.forEach.call(s.querySelectorAll('.si'),function(el){
@@ -416,6 +450,13 @@ function viewPick(){
       aMark = L.marker(A,{icon:pinIcon('#FFB020')}).addTo(map);
       step='b'; viewPick();
     } else {
+      /* 行き先が出発地とほぼ同じ（ピンを動かしていない）ときは計算しない */
+      if (hav(A,[c.lat,c.lng]) < 0.2){
+        this.disabled = false; this.textContent = 'ここへ行く';
+        toast('行き先が出発地と同じです。地図を動かすか検索して、行き先にピンを合わせてください');
+        if ($('q')) $('q').focus();
+        return;
+      }
       B=[c.lat,c.lng]; bName = await place(c.lat,c.lng);
       if (bMark) map.removeLayer(bMark);
       bMark = L.marker(B,{icon:pinIcon('#2ECC71')}).addTo(map);
