@@ -1,0 +1,22 @@
+{
+  "note": "WebSearchでの目安の順位（Googleの実際の順位とは異なる）。null は圏外（上位10件に無し）。",
+  "weeks": [
+    {
+      "date": "2026-12-21",
+      "results": {
+        "福岡 運転代行 安い":   {"dnud.jp": null, "daikounaw.com": null, "代行ナビ": null, "ナビタイム": [1,2,3,4,5,6,7,8,9]},
+        "福岡市 運転代行":      {"dnud.jp": null, "daikounaw.com": null, "代行ナビ": null, "ナビタイム": [1,2,3,4,5,6,7,8,9]},
+        "中洲 運転代行":        {"dnud.jp": null, "daikounaw.com": null, "代行ナビ": null, "ナビタイム": [1,2,3,4,5,6,7,8,9]},
+        "天神 運転代行":        {"dnud.jp": null, "daikounaw.com": null, "代行ナビ": null, "ナビタイム": [1,2,3,4,5,6,7,8,9]},
+        "博多 運転代行":        {"dnud.jp": null, "daikounaw.com": null, "代行ナビ": null, "ナビタイム": [1,2,3,4,5,6,7,8,9]},
+        "春日市 運転代行":      {"dnud.jp": null, "daikounaw.com": null, "代行ナビ": null, "ナビタイム": [1,2,4,5,6,7,8,9]},
+        "那珂川市 運転代行":    {"dnud.jp": null, "daikounaw.com": null, "代行ナビ": null, "ナビタイム": [1,2,3,4,5,6,7,8]},
+        "大野城市 運転代行":    {"dnud.jp": null, "daikounaw.com": null, "代行ナビ": null, "ナビタイム": [1,2,3,4,5,6,7,8,9,10]},
+        "太宰府市 運転代行":    {"dnud.jp": null, "daikounaw.com": null, "代行ナビ": null, "ナビタイム": [1,2,3,4,5,6,7,8,9]},
+        "運転代行 最安 福岡":   {"dnud.jp": null, "daikounaw.com": null, "代行ナビ": null, "ナビタイム": [1,2,3,4,5,6,7,8,9]}
+      },
+      "memo": "社名検索（代行なう／代行NOW）でも両サイトは出なかった。WebSearchの索引に入っていない可能性あり。",
+      "kaizen": "順位の記録ファイルを追加（来週から比較できるように）。サイトの中身は変更なし。"
+    }
+  ]
+}
